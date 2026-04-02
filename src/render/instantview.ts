@@ -133,7 +133,7 @@ const htmlifyLinks = (input: string): string => {
 };
 
 const htmlifyHashtags = (input: string, status: APIStatus): string => {
-  const hashtagPattern = /#([a-zA-Z_]\w*)/g;
+  const hashtagPattern = /#([\p{L}\p{M}_][\p{L}\p{M}\p{N}_]*)/gu;
   return input.replace(hashtagPattern, (match, hashtag) => {
     const encodedHashtag = encodeURIComponent(hashtag);
     const url = `${status.provider === DataProvider.Twitter ? Constants.TWITTER_ROOT : Constants.BSKY_ROOT}/hashtag/${encodedHashtag}`;
@@ -163,7 +163,7 @@ function getTranslatedText(status: APITwitterStatus, isQuote = false): string | 
     text = populateUserLinks(text, status as APIStatus);
   }
 
-  const formatText = `📑 {translation}`.format({
+  const formatText = `ð {translation}`.format({
     translation: i18next.t('translatedFrom').format({
       language: i18next.t(`language_${status.translation.source_lang}`)
     })
@@ -252,16 +252,16 @@ const generateStatusFooter = (
         <p><b>${description}</b></p>
         <p>{location} {website} {joined}</p>
         <p>
-          {following} <b>${i18next.t('ivProfileFollowing', { numFollowing: author.following })}</b> 
-          {followers} <b>${i18next.t('ivProfileFollowers', { numFollowers: author.followers })}</b> 
+          {following} <b>${i18next.t('ivProfileFollowing', { numFollowing: author.following })}</b>â
+          {followers} <b>${i18next.t('ivProfileFollowers', { numFollowers: author.followers })}</b>â
           {statuses} <b>${i18next.t('ivProfileStatuses', { numStatuses: author.statuses })}</b>
         </p>`.format({
             pfp: `<img src="${author.avatar_url?.replace('_200x200', '_400x400')}" alt="${i18next.t('ivProfilePictureAlt', { author: author.name })}" />`,
-            location: author.location ? `📌 ${author.location}` : '',
+            location: author.location ? `ð ${author.location}` : '',
             website: author.website
-              ? `🔗 <a rel="nofollow" href="${wrapForeignLinks(author.website.url)}">${author.website.display_url}</a>`
+              ? `ð <a rel="nofollow" href="${wrapForeignLinks(author.website.url)}">${author.website.display_url}</a>`
               : '',
-            joined: author.joined ? `📆 ${formatDate(new Date(author.joined), language)}` : '',
+            joined: author.joined ? `ð ${formatDate(new Date(author.joined), language)}` : '',
             following: truncateSocialCount(author.following, language),
             followers: truncateSocialCount(author.followers, language),
             statuses: truncateSocialCount(author.statuses, language)
@@ -276,7 +276,7 @@ const generatePoll = (poll: APIPoll, language: string): string => {
   const barLength = 20;
 
   poll.choices.forEach(choice => {
-    const bar = '█'.repeat((choice.percentage / 100) * barLength);
+    const bar = 'â'.repeat((choice.percentage / 100) * barLength);
     str += `${bar}<br>${choice.label}<br>${i18next.t('ivPollChoice', { voteCount: intlFormat.format(choice.count), percentage: intlFormat.format(choice.percentage) })}<br>`;
   });
   /* Finally, add the footer of the poll with # of votes and time left */
